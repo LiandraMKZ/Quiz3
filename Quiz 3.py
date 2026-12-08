@@ -281,6 +281,7 @@ def buat_grafik(a, b, c, hasil, jenis):
 # 8. MEMBUAT GARIS BILANGAN
 # ==========================================
 
+
 def buat_garis_bilangan(hasil):
 
     fig, ax = plt.subplots(figsize=(9, 2))
@@ -296,31 +297,52 @@ def buat_garis_bilangan(hasil):
     xmin = min(batas) - 3
     xmax = max(batas) + 3
 
-    ax.axhline(0, color="black")
+    # Membuat garis bilangan utama
+    ax.axhline(0, color="black", linewidth=1.5)
 
     for lo, hi, lc, rc in hasil:
 
         kiri = max(lo, xmin)
         kanan = min(hi, xmax)
 
-        ax.plot([kiri, kanan], [0, 0],
-                color="green", linewidth=5)
+        # Memberikan arsiran pada daerah penyelesaian
+        ax.fill_betweenx(
+            [-0.2, 0.2],
+            kiri,
+            kanan,
+            facecolor="lightgreen",
+            edgecolor="green",
+            hatch="////",
+            alpha=0.5
+        )
 
+        # Membuat garis daerah penyelesaian
+        ax.plot(
+            [kiri, kanan],
+            [0, 0],
+            color="green",
+            linewidth=2
+        )
+
+        # Membuat bulatan pada batas kiri
         if np.isfinite(lo):
             ax.scatter(
                 lo, 0,
                 s=100,
                 facecolors="green" if lc else "white",
                 edgecolors="green",
+                linewidths=1.5,
                 zorder=3
             )
 
+        # Membuat bulatan pada batas kanan
         if np.isfinite(hi):
             ax.scatter(
                 hi, 0,
                 s=100,
                 facecolors="green" if rc else "white",
                 edgecolors="green",
+                linewidths=1.5,
                 zorder=3
             )
 
