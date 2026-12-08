@@ -146,39 +146,48 @@ def gabungan(A, B):
 # 5. MENYELESAIKAN HARGA MUTLAK
 # ==========================================
 
+
 def mutlak(a, b, op, c):
-    """
-    Menyelesaikan |ax+b| (operator) c.
 
-    Harga mutlak dibagi menjadi dua kasus:
-    ax+b dan -(ax+b).
-    """
+    # Harga mutlak tidak mungkin negatif
+    if c < 0:
+        if op in ["<", "<="]:
+            return []
+        else:
+            return [(-np.inf, np.inf, False, False)]
 
+    # Kasus tanda kurang dari atau sama dengan
     if op == "<=":
-        # -c <= ax+b <= c
+
         A = linear(a, b, ">=", -c)
         B = linear(a, b, "<=", c)
-        hasil = irisan(A, B)
 
+        return irisan(A, B)
+
+    # Kasus tanda kurang dari
     elif op == "<":
-        # -c < ax+b < c
+
         A = linear(a, b, ">", -c)
         B = linear(a, b, "<", c)
-        hasil = irisan(A, B)
 
+        return irisan(A, B)
+
+    # Kasus tanda lebih dari atau sama dengan
     elif op == ">=":
-        # ax+b <= -c ATAU ax+b >= c
+
         A = linear(a, b, "<=", -c)
         B = linear(a, b, ">=", c)
-        hasil = gabungan(A, B)
 
+        return gabungan(A, B)
+
+    # Kasus tanda lebih dari
     else:
-        # ax+b < -c ATAU ax+b > c
+
         A = linear(a, b, "<", -c)
         B = linear(a, b, ">", c)
-        hasil = gabungan(A, B)
 
-    return hasil
+        return gabungan(A, B)
+
 
 
 # ==========================================
