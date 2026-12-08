@@ -294,6 +294,7 @@ def format_hp(hasil):
     return " ∪ ".join(bagian)
 
 
+
 def format_hp_himpunan(hasil):
 
     # Jika tidak ada penyelesaian
@@ -313,12 +314,12 @@ def format_hp_himpunan(hasil):
 
         bagian = []
 
-        # Batas bawah
+        # Batas bawah: x >= atau x >
         if bawah != -np.inf:
-            tanda = r"\leq" if kiri else "<"
+            tanda = r"\geq" if kiri else ">"
             bagian.append(f"x {tanda} {bawah:g}")
 
-        # Batas atas
+        # Batas atas: x <= atau x <
         if atas != np.inf:
             tanda = r"\leq" if kanan else "<"
             bagian.append(f"x {tanda} {atas:g}")
