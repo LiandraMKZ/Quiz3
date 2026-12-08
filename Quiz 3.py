@@ -294,6 +294,48 @@ def format_hp(hasil):
     return " ∪ ".join(bagian)
 
 
+def format_hp_himpunan(hasil):
+
+    # Jika tidak ada penyelesaian
+    if len(hasil) == 0:
+        return r"HP = \varnothing"
+
+    # Jika seluruh bilangan real
+    if (len(hasil) == 1 and
+        hasil[0][0] == -np.inf and
+        hasil[0][1] == np.inf):
+
+        return r"HP = \{x \mid x \in \mathbb{R}\}"
+
+    kondisi = []
+
+    for bawah, atas, kiri, kanan in hasil:
+
+        bagian = []
+
+        # Batas bawah
+        if bawah != -np.inf:
+            tanda = r"\leq" if kiri else "<"
+            bagian.append(f"x {tanda} {bawah:g}")
+
+        # Batas atas
+        if atas != np.inf:
+            tanda = r"\leq" if kanan else "<"
+            bagian.append(f"x {tanda} {atas:g}")
+
+        kondisi.append(" \\text{ dan } ".join(bagian))
+
+    # Menggabungkan beberapa interval
+    isi = " \\text{ atau } ".join(kondisi)
+
+    return (
+        r"HP = \{x \mid "
+        + isi
+        + r",\ x \in \mathbb{R}\}"
+    )
+
+
+
 # ==========================================
 # 7. MEMBUAT GRAFIK
 # ==========================================
@@ -553,7 +595,9 @@ if st.button("Hitung Penyelesaian", type="primary"):
 
     # Menampilkan HP akhir
     st.write("Himpunan Penyelesaian Akhir:")
-    st.success(f"HP = {format_hp(hasil)}")
+    st.subheader("Himpunan Penyelesaian (HP)")
+
+    st.latex(format_hp_himpunan(hasil))
 
     # ======================================
     # 12. TAMPILAN GRAFIK
