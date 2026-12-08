@@ -205,6 +205,69 @@ def angka(x):
     return f"{x:.3f}".rstrip("0").rstrip(".")
 
 
+def tampilkan_langkah_linear(a, b, op, target, judul):
+    """Menampilkan langkah penyelesaian ax+b op target."""
+
+    simbol = {
+        "<": r"<",
+        "<=": r"\leq",
+        ">": r">",
+        ">=": r"\geq"
+    }
+
+    st.markdown(f"**{judul}**")
+
+    # Kasus khusus jika koefisien x adalah nol
+    if a == 0:
+        st.latex(f"{b:g} {simbol[op]} {target:g}")
+
+        if cek(b, op, target):
+            st.write("Pernyataan benar, sehingga semua bilangan real memenuhi.")
+        else:
+            st.write("Pernyataan salah, sehingga tidak ada penyelesaian.")
+
+        return
+
+    # Langkah 1: Bentuk awal
+    st.write("1. Tuliskan pertidaksamaan:")
+    st.latex(
+        f"{a:g}x + ({b:g}) {simbol[op]} {target:g}"
+    )
+
+    # Langkah 2: Pindahkan konstanta
+    st.write("2. Pindahkan konstanta ke ruas kanan:")
+    st.latex(
+        f"{a:g}x {simbol[op]} {target:g} - ({b:g})"
+    )
+
+    ruas = target - b
+
+    st.write("3. Sederhanakan:")
+    st.latex(
+        f"{a:g}x {simbol[op]} {ruas:g}"
+    )
+
+    # Langkah 3: Bagi dengan koefisien x
+    st.write(f"4. Bagi kedua ruas dengan {a:g}:")
+
+    tanda = op
+
+    if a < 0:
+        tanda = balik_tanda(op)
+        st.warning(
+            "Karena dibagi bilangan negatif, "
+            "tanda pertidaksamaan harus dibalik."
+        )
+
+    hasil = ruas / a
+
+    st.latex(
+        f"x {simbol[tanda]} {hasil:g}"
+    )
+
+    st.write("5. Hasil penyelesaian diperoleh.")
+
+
 def format_hp(hasil):
     """Menampilkan hasil dalam notasi interval."""
 
@@ -393,10 +456,11 @@ op = st.selectbox(
     index=3
 )
 
+
 if st.button("Hitung Penyelesaian", type="primary"):
 
     # ======================================
-    # 10. PROSES PERHITUNGAN DAN HASIL
+    # 10. PROSES PERHITUNGAN
     # ======================================
 
     if jenis == "Linear":
@@ -407,106 +471,112 @@ if st.button("Hitung Penyelesaian", type="primary"):
     st.divider()
     st.header("Hasil Penyelesaian")
 
+    # Menampilkan bentuk pertidaksamaan
     if jenis == "Linear":
-        st.latex(
-            f"{a}x + ({b}) {op} {c}"
-        )
+        st.latex(f"{a:g}x + ({b:g}) {op} {c:g}")
     else:
-        st.latex(
-            f"|{a}x + ({b})| {op} {c}"
-        )
+        st.latex(f"|{a:g}x + ({b:g})| {op} {c:g}")
 
-    # Menampilkan langkah penyelesaian
+    # ======================================
+    # 11. LANGKAH PENYELESAIAN
+    # ======================================
+
     st.subheader("Langkah Penyelesaian")
 
     if jenis == "Linear":
 
-        if a == 0:
-            st.write(f"Karena a = 0, pertidaksamaan menjadi:")
-            st.latex(f"{b} {op} {c}")
-            st.write("Periksa apakah pernyataan tersebut benar.")
-
-        else:
-            st.write("1. Pindahkan konstanta b ke ruas kanan.")
-            st.latex(f"{a}x {op} {c-b}")
-
-            st.write("2. Bagi kedua ruas dengan koefisien a.")
-
-            if a < 0:
-                st.write(
-                    "3. Karena dibagi bilangan negatif, "
-                    "tanda pertidaksamaan dibalik."
-                )
-
-            st.latex(f"x = {angka((c-b)/a)}")
+        tampilkan_langkah_linear(
+            a, b, op, c,
+            "Penyelesaian Pertidaksamaan Linear"
+        )
 
     else:
 
-        st.write(
-            "1. Harga mutlak dibagi menjadi dua kasus."
-        )
-
-        if op in ["<", "<="]:
-            tanda1 = ">" if op == "<" else ">="
-            tanda2 = "<" if op == "<" else "<="
-
-            st.latex(
-                f"-({c}) {tanda1} {a}x+({b}) "
-                f"{tanda2} {c}"
-            )
+        if c < 0:
 
             st.write(
-                "2. Kedua pertidaksamaan diselesaikan "
-                "secara terpisah."
+                "Harga mutlak selalu bernilai nol atau positif."
             )
 
-            st.write(
-                "3. Hasil kedua kasus dicari irisannya."
+            st.latex(r"|ax+b| \geq 0")
+
+            if op in ["<", "<="]:
+                st.write("Tidak ada bilangan real yang memenuhi.")
+            else:
+                st.write("Semua bilangan real memenuhi.")
+
+        elif op in ["<", "<="]:
+
+            if op == "<=":
+                tanda1, tanda2 = ">=", "<="
+                st.latex(r"-c \leq ax+b \leq c")
+            else:
+                tanda1, tanda2 = ">", "<"
+                st.latex(r"-c < ax+b < c")
+
+            st.write("Kasus 1:")
+            tampilkan_langkah_linear(
+                a, b, tanda1, -c,
+                "Penyelesaian Kasus 1"
             )
+
+            st.write("Kasus 2:")
+            tampilkan_langkah_linear(
+                a, b, tanda2, c,
+                "Penyelesaian Kasus 2"
+            )
+
+            st.write("Kedua hasil digabungkan menggunakan IRISAN (AND).")
 
         else:
-            tanda1 = "<" if op == ">" else "<="
-            tanda2 = ">" if op == ">" else ">="
 
-            st.latex(
-                f"{a}x+({b}) {tanda1} -({c})"
-            )
-            st.latex(
-                f"{a}x+({b}) {tanda2} {c}"
+            if op == ">=":
+                tanda1, tanda2 = "<=", ">="
+            else:
+                tanda1, tanda2 = "<", ">"
+
+            st.write("Harga mutlak dibagi menjadi dua kasus.")
+
+            st.write("Kasus 1:")
+            tampilkan_langkah_linear(
+                a, b, tanda1, -c,
+                "Penyelesaian Kasus 1"
             )
 
-            st.write(
-                "2. Kedua pertidaksamaan diselesaikan "
-                "secara terpisah."
+            st.write("Kasus 2:")
+            tampilkan_langkah_linear(
+                a, b, tanda2, c,
+                "Penyelesaian Kasus 2"
             )
 
-            st.write(
-                "3. Hasil kedua kasus digabungkan."
-            )
+            st.write("Kedua hasil digabungkan menggunakan GABUNGAN (OR).")
+
+    # Menampilkan HP akhir
+    st.write("Himpunan Penyelesaian Akhir:")
+    st.success(f"HP = {format_hp(hasil)}")
 
     # ======================================
-    # 11. TAMPILAN TIGA BENTUK HASIL
+    # 12. TAMPILAN GRAFIK
     # ======================================
 
     st.divider()
-    st.subheader("1. Himpunan Penyelesaian (HP)")
+    st.subheader("Grafik")
 
-    st.success(f"HP = {format_hp(hasil)}")
+    fig1 = buat_grafik(a, b, c, hasil, jenis)
+    st.pyplot(fig1)
 
-    st.subheader("2. Grafik")
+    # ======================================
+    # 13. TAMPILAN GARIS BILANGAN
+    # ======================================
 
-    st.pyplot(
-        buat_grafik(a, b, c, hasil, jenis)
-    )
+    st.subheader("Garis Bilangan")
 
-    st.subheader("3. Garis Bilangan")
-
-    st.pyplot(
-        buat_garis_bilangan(hasil)
-    )
+    fig2 = buat_garis_bilangan(hasil)
+    st.pyplot(fig2)
 
     st.caption(
         "Daerah hijau menunjukkan himpunan penyelesaian. "
         "Bulatan penuh berarti batas termasuk, "
-        "sedangkan bulatan kosong berarti batas tidak termasuk."
+        "sedangkan bulatan kosong berarti batas tidak termasuk. "
+        "Arsiran menunjukkan daerah penyelesaian."
     )
